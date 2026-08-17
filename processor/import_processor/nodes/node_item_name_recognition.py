@@ -1,5 +1,6 @@
 import json
 import logging
+from pathlib import Path
 from typing import Tuple, Dict, List
 
 from langchain_core.messages import SystemMessage, HumanMessage
@@ -53,6 +54,10 @@ class NodeItemNameRecognition(BaseNode):
 
         # 步骤4：回填商品名称到状态和切片
         self._step_4_update_chunks(state, chunks, item_name)
+        path = Path("D:/output") / state.get("file_title") / "new_chunks.json"
+        path.parent.mkdir(parents=True, exist_ok=True)
+        with open(path, "w", encoding="utf-8") as f:
+            json.dump(chunks, f, ensure_ascii=False, indent=4)
 
         # 步骤5：为商品名称生成稠密/稀疏向量
         dense_vector, sparse_vector = self._step_5_generate_vectors(item_name)
