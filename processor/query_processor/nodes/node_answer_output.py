@@ -176,7 +176,6 @@ class NodeAnswerOutput(NodeBase):
         return "\n\n".join(formatted_lines), char_budget - used_chars
 
     def _format_chat_history(self, chat_history: List[Dict], char_budget: int) -> Tuple[str, int]:
-        """格式化历史对话"""
         formatted_lines = []
         used_chars = 0
 
@@ -189,12 +188,13 @@ class NodeAnswerOutput(NodeBase):
                 continue
 
             formatted_line = f"{role_label_map[role]}: {text}"
-            used_chars += len(formatted_line) + 1
+            line_chars = len(formatted_line) + 1  # 先算出行长度
 
-            if used_chars > char_budget:
-                return "\n".join(formatted_lines), char_budget - used_chars
+            if used_chars + line_chars > char_budget:  # 先检查
+                return "\n".join(formatted_lines), char_budget - used_chars  # used_chars 没超，差值为正
 
-            formatted_lines.append(formatted_line)
+            used_chars += line_chars  # 通过检查后才累加
+            formatted_lines.append(formatted_line)  # 通过检查后才追加
 
         return "\n".join(formatted_lines), char_budget - used_chars
 
